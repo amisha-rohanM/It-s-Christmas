@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Rohan</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #1a0f0a; font-family: Georgia, "Times New Roman", serif;
+  }
+
+  /* ---------- Door scene ---------- */
+  #door-view {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #5a3a28 0%, #2a1810 100%);
+    perspective: 1400px;
+  }
+  .door-frame {
+    width: min(320px, 70vw); height: min(520px, 75vh);
+    background: #3b2116; border-radius: 8px 8px 0 0; padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .door {
+    width: 100%; height: 100%; position: relative;
+    background: linear-gradient(160deg, #8b5a3c, #6a4029);
+    border-radius: 6px 6px 0 0; transform-origin: left center;
+    transition: transform 1.6s ease-in-out;
+    box-shadow: inset 0 0 0 6px #5a3420;
+  }
+  .door.open { transform: rotateY(-105deg); }
+  .door::before, .door::after {
+    content: ""; position: absolute; left: 22%; right: 22%;
+    border: 3px solid #5a3420; border-radius: 4px;
+  }
+  .door::before { top: 12%; height: 32%; }
+  .door::after { top: 52%; height: 32%; }
+  .knob {
+    position: absolute; right: 12%; top: 52%; width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #f5d77a, #b8860b);
+  }
+
+  /* ---------- Image scenes ---------- */
+  #scene {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none;
+  }
+  #scene.fade { animation: fadeIn 1.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- Options (bottom centre, side by side) ---------- */
+  #choices {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: row; flex-wrap: wrap;
+    align-items: center; justify-content: center;
+    gap: 16px; width: 92%; max-width: 900px;
+  }
+  .btn {
+    padding: 14px 24px; font-size: 1.05rem; font-family: inherit; cursor: pointer;
+    background: #fff8ef; color: #3b2116; border: 2px solid #c9a27e; border-radius: 40px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .2s, background .2s;
+    text-align: center; max-width: 420px;
+  }
+  .btn:hover { transform: scale(1.05); background: #fff; }
+  .btn:disabled { opacity: 0; pointer-events: none; }
+
+  /* ---------- Music button ---------- */
+  #music-btn {
+    position: fixed; top: 16px; right: 16px; z-index: 10;
+    width: 46px; height: 46px; border-radius: 50%; border: 2px solid #c9a27e;
+    background: rgba(255, 248, 239, .9); font-size: 1.2rem; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,.35);
+  }
+</style>
+</head>
+<body>
+
+<div id="door-view">
+  <div class="door-frame">
+    <div class="door" id="door"><div class="knob"></div></div>
+  </div>
+</div>
+
+<img id="scene" alt="">
+
+<div id="choices"></div>
+
+<audio id="music" src="our-song.mpeg" type="audio/mpeg" loop preload="auto"></audio>
+<button id="music-btn" title="Music on/off">🔊</button>
+
+<script>
+  const P = 'creaitech_2026-12-25_';
+
+  const NODES = {
+    door: {
+      type: 'door',
+      choices: [{ label: 'Open the door', next: 'hi' }]
+    },
+
+    hi: {
+      img: P + '07-55-16_06b2dd40-bdb7-7a93-8000-e710baeca240.png',
+      choices: [
+        { label: 'Who are you?', next: 'shutupA' },
+        { label: 'Hello, my love.', next: 'yesIntro' }
+      ]
+    },
+
+    // Option A branch
+    shutupA: {
+      img: P + '07-56-43_06b2dd46-3c4b-78d5-8000-af4b080a84db.png',
+      choices: [{ label: 'Sorry, sorry, I love you.', next: 'sorryA' }]
+    },
+    sorryA: {
+      img: P + '07-37-21_06b2dcfd-9a45-7954-8000-9f6e06609350.png',
+      choices: [{ label: 'Hi, darling.', next: 'yesIntro' }]
+    },
+
+    // Shared page (reached from Option A or B)
+    yesIntro: {
+      img: P + '07-20-23_06b2dcbd-f418-7eec-8000-4620c0cabdc5.png',
+      choices: [{ label: 'Yes!', next: 'yesBaby' }]
+    },
+    yesBaby: {
+      img: P + '07-23-43_06b2dcca-781e-7851-8000-9f42056b3a03.png',
+      choices: [{ label: 'Yes baby!', next: 'hub' }]
+    },
+    hub: {
+      img: P + '07-35-03_06b2dcf4-f4d8-71ef-8000-7f657b19f3f3.png',
+      choices: [
+        { label: 'You baby.', next: 'sorryB' },
+        { label: 'Palki is my one true love.', next: 'palki' }
+      ]
+    },
+    palki: {
+      img: P + '08-01-29_06b2dd58-189b-7868-8000-a44cc8b170f4.png',
+      choices: [{ label: 'Sorry baby.', next: 'sorryB' }]
+    },
+    sorryB: {
+      img: P + '07-37-21_06b2dcfd-9a45-7954-8000-9f6e06609350.png',
+      choices: [{ label: "What's the plan for Christmas baby?", next: 'plan' }]
+    },
+    plan: {
+      img: P + '07-52-05_06b2dd34-cd76-77bc-8000-7f755e999a7b.png',
+      choices: [
+        { label: 'Yes', next: 'answer' },
+        { label: 'Of course, yes baby.', next: 'answer' }
+      ]
+    },
+    answer: {
+      img: P + '07-53-27_06b2dd39-f011-7bf4-8000-67ef392ff592.png',
+      choices: [
+        { label: 'I will marry my one true love Palki.', next: 'shutupB' },
+        { label: 'Yes, will you?', next: 'proposal' }
+      ]
+    },
+    shutupB: {
+      img: P + '07-56-43_06b2dd46-3c4b-78d5-8000-af4b080a84db.png',
+      choices: [{ label: 'Sorry, sorry, I would like to change my response.', next: 'changeResp' }]
+    },
+    changeResp: {
+      img: P + '07-30-45_06b2dce4-db65-7ee6-8000-bf59b7d95a44.png',
+      choices: [{ label: 'Would you like to marry me?', next: 'proposal' }]
+    },
+    proposal: {
+      img: P + '07-42-58_06b2dd12-a59e-72ad-8000-711c31390e12.png',
+      choices: [{ label: "Let's watch the movie!", next: 'movie' }]
+    },
+    movie: {
+      img: P + '07-59-44_06b2dd51-82e3-71e9-8000-dec090680d80.png',
+      choices: [],
+      endAfter: 5000 // wait 5 seconds, then close the door
+    }
+  };
+
+  const doorView = document.getElementById('door-view');
+  const doorEl = document.getElementById('door');
+  const img = document.getElementById('scene');
+  const box = document.getElementById('choices');
+  const music = document.getElementById('music');
+  const musicBtn = document.getElementById('music-btn');
+  music.volume = 0.4;
+
+  // Preload all images so transitions are smooth
+  Object.values(NODES).forEach(n => { if (n.img) new Image().src = n.img; });
+
+  function startMusic() {
+    music.play().then(() => { musicBtn.textContent = '🔊'; })
+                .catch(() => { musicBtn.textContent = '🔇'; });
+  }
+
+  musicBtn.onclick = () => {
+    if (music.paused) { music.play(); musicBtn.textContent = '🔊'; }
+    else { music.pause(); musicBtn.textContent = '🔇'; }
+  };
+
+  // At the end, the door swings shut, then the "Play again" option appears
+  function closeDoorForEnd() {
+    img.style.display = 'none';
+    box.innerHTML = '';
+    doorView.style.display = 'flex';
+    // Start with the door open (no animation), then animate it closing
+    doorEl.style.transition = 'none';
+    doorEl.classList.add('open');
+    void doorEl.offsetWidth;
+    doorEl.style.transition = '';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      doorEl.classList.remove('open');
+    }));
+    // Wait for the 1.6s closing animation to finish, then offer replay
+    setTimeout(showPlayAgain, 1800);
+  }
+
+  function showPlayAgain() {
+    box.innerHTML = '';
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = 'Play again';
+    b.onclick = () => show('door');
+    box.appendChild(b);
+  }
+
+  function show(id) {
+    const n = NODES[id];
+    box.innerHTML = '';
+
+    if (n.type === 'door') {
+      doorEl.classList.remove('open');
+      doorView.style.display = 'flex';
+      img.style.display = 'none';
+    } else {
+      doorView.style.display = 'none';
+      img.style.display = 'block';
+      img.classList.remove('fade');
+      void img.offsetWidth; // restart fade animation
+      img.src = n.img;
+      img.classList.add('fade');
+      if (n.endAfter) setTimeout(closeDoorForEnd, n.endAfter);
+    }
+
+    n.choices.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = c.label;
+      b.onclick = () => {
+        if (n.type === 'door') {
+          b.disabled = true;
+          doorEl.classList.add('open');
+          startMusic();
+          setTimeout(() => show(c.next), 1700);
+        } else {
+          show(c.next);
+        }
+      };
+      box.appendChild(b);
+    });
+  }
+
+  show('door');
+</script>
+</body>
+</html>
